@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bac 30-Day Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0d0d0d; --surface: #161616; --surface2: #1e1e1e; --surface3: #272727;
+  --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+  --text: #f0ede8; --text2: #888882; --text3: #555550;
+  --math: #4a9eff; --math-bg: rgba(74,158,255,0.1); --math-border: rgba(74,158,255,0.25);
+  --physics: #f5a623; --physics-bg: rgba(245,166,35,0.1); --physics-border: rgba(245,166,35,0.25);
+  --svt: #5cc87a; --svt-bg: rgba(92,200,122,0.1); --svt-border: rgba(92,200,122,0.25);
+  --philo: #b07fff; --philo-bg: rgba(176,127,255,0.1); --philo-border: rgba(176,127,255,0.25);
+  --english: #ff7eb3; --english-bg: rgba(255,126,179,0.1); --english-border: rgba(255,126,179,0.25);
+  --rest: #64c8c8; --rest-bg: rgba(100,200,200,0.1); --rest-border: rgba(100,200,200,0.25);
+  --eat: #ffb347; --eat-bg: rgba(255,179,71,0.1); --eat-border: rgba(255,179,71,0.25);
+  --out: #a8e063; --out-bg: rgba(168,224,99,0.1); --out-border: rgba(168,224,99,0.25);
+  --custom: #e0c97f; --custom-bg: rgba(224,201,127,0.1); --custom-border: rgba(224,201,127,0.25);
+  --danger: #ff4444; --danger-bg: rgba(255,68,68,0.1); --green: #5cc87a;
+}
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; font-size: 14px; overflow: hidden; }
+
+/* PAGE SYSTEM */
+.app { display: flex; flex-direction: column; height: 100vh; }
+.nav-tabs { display: flex; gap: 2px; padding: 10px 20px 0; border-bottom: 1px solid var(--border); background: var(--bg); flex-shrink: 0; }
+.nav-tab { padding: 8px 20px; border-radius: 6px 6px 0 0; border: 1px solid transparent; border-bottom: none; background: transparent; color: var(--text3); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: all 0.15s; }
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { background: var(--surface); color: var(--text); border-color: var(--border); border-bottom-color: var(--surface); margin-bottom: -1px; }
+.page { display: none; flex: 1; overflow: hidden; flex-direction: column; }
+.page.active { display: flex; }
+
+/* PLANNER */
+.header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; border-bottom: 1px solid var(--border); gap: 16px; flex-wrap: wrap; flex-shrink: 0; }
+.header-left h1 { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.header-left p { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); margin-top: 2px; }
+.subject-stats { display: flex; gap: 14px; flex-wrap: wrap; }
+.stat-pill { display: flex; align-items: center; gap: 5px; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); }
+.stat-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.stat-pill span { font-weight: 500; color: var(--text); }
+
+.day-nav { display: flex; gap: 4px; padding: 10px 24px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.day-nav::-webkit-scrollbar { display: none; }
+.day-btn { min-width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: transparent; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; cursor: pointer; color: var(--text3); transition: all 0.15s; flex-shrink: 0; position: relative; }
+.day-btn:hover { border-color: var(--border2); color: var(--text2); }
+.day-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+.day-btn.has-blocks { border-color: var(--border2); color: var(--text2); }
+.day-btn.has-blocks::after { content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: var(--text2); }
+.day-btn.active::after { display: none; }
+
+.main { display: grid; grid-template-columns: 220px 1fr; flex: 1; overflow: hidden; }
+.palette { border-right: 1px solid var(--border); overflow-y: auto; padding: 14px; scrollbar-width: thin; scrollbar-color: var(--surface3) transparent; }
+.palette-label { font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); padding: 8px 4px 5px; }
+.block-btn { width: 100%; display: block; padding: 7px 10px; border-radius: 6px; border: 1px solid transparent; background: transparent; cursor: pointer; text-align: left; margin-bottom: 3px; transition: all 0.12s; font-family: 'Syne', sans-serif; }
+.block-btn:hover { transform: translateX(2px); }
+.block-btn .bn { font-size: 12px; font-weight: 600; display: block; }
+.block-btn .bs { font-size: 10px; font-family: 'DM Mono', monospace; opacity: 0.6; display: block; margin-top: 1px; }
+.b-math { background: var(--math-bg); border-color: var(--math-border); } .b-math .bn { color: var(--math); }
+.b-physics { background: var(--physics-bg); border-color: var(--physics-border); } .b-physics .bn { color: var(--physics); }
+.b-svt { background: var(--svt-bg); border-color: var(--svt-border); } .b-svt .bn { color: var(--svt); }
+.b-philo { background: var(--philo-bg); border-color: var(--philo-border); } .b-philo .bn { color: var(--philo); }
+.b-english { background: var(--english-bg); border-color: var(--english-border); } .b-english .bn { color: var(--english); }
+.b-rest { background: var(--rest-bg); border-color: var(--rest-border); } .b-rest .bn { color: var(--rest); }
+.b-eat { background: var(--eat-bg); border-color: var(--eat-border); } .b-eat .bn { color: var(--eat); }
+.b-out { background: var(--out-bg); border-color: var(--out-border); } .b-out .bn { color: var(--out); }
+.b-custom { background: var(--custom-bg); border-color: var(--custom-border); } .b-custom .bn { color: var(--custom); }
+
+.custom-creator { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 10px; margin-top: 4px; }
+.custom-creator input, .custom-creator select { width: 100%; background: var(--surface3); border: 1px solid var(--border2); border-radius: 5px; padding: 6px 8px; color: var(--text); font-family: 'Syne', sans-serif; font-size: 12px; margin-bottom: 6px; outline: none; }
+.custom-creator input::placeholder { color: var(--text3); }
+.custom-creator input:focus, .custom-creator select:focus { border-color: var(--custom); }
+.custom-creator select option { background: var(--surface); }
+.add-custom-btn { width: 100%; padding: 7px; border-radius: 5px; background: var(--custom-bg); border: 1px solid var(--custom-border); color: var(--custom); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.1s; }
+.add-custom-btn:hover { background: rgba(224,201,127,0.2); }
+
+.canvas { overflow-y: auto; padding: 18px 24px; scrollbar-width: thin; scrollbar-color: var(--surface3) transparent; }
+.canvas-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; gap: 12px; }
+.day-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.hours-info { text-align: right; }
+.hours-count { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; }
+.hours-count.over { color: var(--danger); }
+.hours-sub { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); margin-top: 2px; }
+.progress-bar { height: 3px; background: var(--surface3); border-radius: 99px; margin-bottom: 18px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; background: var(--text); transition: width 0.3s ease; }
+.progress-fill.full { background: var(--danger); }
+.slots { display: flex; flex-direction: column; gap: 5px; }
+.slot { border-radius: 8px; border: 1px solid transparent; animation: slideIn 0.15s ease; overflow: hidden; }
+@keyframes slideIn { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+.slot-top { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 9px 12px; }
+.slot-label { font-size: 12px; font-weight: 600; }
+.slot-sub { font-family: 'DM Mono', monospace; font-size: 10px; opacity: 0.6; margin-top: 2px; }
+.slot-note-area { padding: 0 12px 9px; }
+.slot-note-input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px; color: var(--text2); font-family: 'Syne', sans-serif; font-size: 11px; outline: none; }
+.slot-note-input::placeholder { color: var(--text3); }
+.slot-note-input:focus { border-color: var(--border2); color: var(--text); }
+.slot-math { background: var(--math-bg); border-color: var(--math-border); } .slot-math .slot-label { color: var(--math); }
+.slot-physics { background: var(--physics-bg); border-color: var(--physics-border); } .slot-physics .slot-label { color: var(--physics); }
+.slot-svt { background: var(--svt-bg); border-color: var(--svt-border); } .slot-svt .slot-label { color: var(--svt); }
+.slot-philo { background: var(--philo-bg); border-color: var(--philo-border); } .slot-philo .slot-label { color: var(--philo); }
+.slot-english { background: var(--english-bg); border-color: var(--english-border); } .slot-english .slot-label { color: var(--english); }
+.slot-rest { background: var(--rest-bg); border-color: var(--rest-border); } .slot-rest .slot-label { color: var(--rest); }
+.slot-eat { background: var(--eat-bg); border-color: var(--eat-border); } .slot-eat .slot-label { color: var(--eat); }
+.slot-out { background: var(--out-bg); border-color: var(--out-border); } .slot-out .slot-label { color: var(--out); }
+.slot-custom { background: var(--custom-bg); border-color: var(--custom-border); } .slot-custom .slot-label { color: var(--custom); }
+.hour-select { font-family: 'DM Mono', monospace; font-size: 11px; background: rgba(255,255,255,0.06); border: 1px solid var(--border2); border-radius: 4px; padding: 4px 6px; color: var(--text); cursor: pointer; outline: none; }
+.del-btn { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text3); cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.1s; line-height: 1; }
+.del-btn:hover { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+.empty-state { padding: 36px 20px; text-align: center; border: 1px dashed var(--border2); border-radius: 10px; color: var(--text3); font-family: 'DM Mono', monospace; font-size: 12px; line-height: 1.7; }
+
+.bottom-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; border-top: 1px solid var(--border); gap: 12px; flex-shrink: 0; }
+.total-badge { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+.total-badge span { color: var(--text); font-weight: 500; }
+.btn-group { display: flex; gap: 8px; }
+.btn { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 6px; cursor: pointer; transition: all 0.12s; letter-spacing: 0.03em; }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { color: var(--text); border-color: var(--border2); }
+.btn-danger { background: transparent; border: 1px solid rgba(255,68,68,0.3); color: var(--danger); }
+.btn-danger:hover { background: var(--danger-bg); }
+.btn-primary { background: var(--text); border: 1px solid var(--text); color: var(--bg); }
+.btn-primary:hover { opacity: 0.85; }
+
+/* TIMER PAGE */
+.timer-page { background: var(--bg); align-items: center; justify-content: center; }
+.timer-inner { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 680px; padding: 24px 20px; }
+.timer-mode-tabs { display: flex; gap: 6px; margin-bottom: 36px; }
+.tmode-btn { padding: 7px 20px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text3); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; letter-spacing: 0.06em; text-transform: uppercase; transition: all 0.15s; }
+.tmode-btn:hover { color: var(--text2); }
+.tmode-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.clock-display { font-family: 'Syne', sans-serif; font-size: clamp(64px, 14vw, 150px); font-weight: 800; letter-spacing: -0.04em; color: var(--text); line-height: 1; margin-bottom: 10px; user-select: none; transition: color 0.4s; }
+.clock-display.warning { color: #f5a623; }
+.clock-display.critical { color: var(--danger); }
+.clock-label { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 36px; min-height: 18px; }
+
+.timer-controls { display: flex; gap: 14px; align-items: center; margin-bottom: 32px; }
+.t-btn { width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.t-btn:hover { background: var(--surface3); }
+.t-btn.play { width: 70px; height: 70px; font-size: 24px; background: var(--text); color: var(--bg); border-color: var(--text); }
+.t-btn.play:hover { opacity: 0.85; }
+
+.set-time-panel { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; }
+.time-input-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.time-input-group label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 0.08em; }
+.time-spinbox { width: 68px; text-align: center; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 8px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 500; outline: none; }
+.time-spinbox:focus { border-color: var(--text3); }
+.time-sep { font-size: 28px; font-weight: 700; color: var(--text3); padding-top: 14px; }
+.set-btn { padding: 8px 18px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--border2); color: var(--text2); font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.12s; margin-top: 16px; }
+.set-btn:hover { color: var(--text); border-color: var(--text3); }
+
+.pomo-panel-inner { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pomo-config { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.pomo-preset { padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text3); font-family: 'DM Mono', monospace; font-size: 11px; cursor: pointer; transition: all 0.12s; }
+.pomo-preset:hover { color: var(--text2); }
+.pomo-preset.sel { border-color: var(--math); color: var(--math); background: var(--math-bg); }
+.pomo-custom-row { display: flex; gap: 8px; align-items: center; }
+.pomo-custom-row input { width: 50px; text-align: center; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; padding: 5px; color: var(--text); font-family: 'DM Mono', monospace; font-size: 13px; outline: none; }
+.pomo-custom-row label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+
+.session-tracker { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.session-dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: 400px; }
+.sdot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--border2); background: transparent; transition: all 0.25s; }
+.sdot.done { background: var(--math); border-color: var(--math); }
+.session-info { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); }
+.session-info span { color: var(--text2); }
+.sreset-btn { padding: 4px 12px; border-radius: 99px; border: 1px solid var(--border2); background: transparent; color: var(--text3); font-family: 'DM Mono', monospace; font-size: 10px; cursor: pointer; transition: all 0.12s; margin-top: 2px; }
+.sreset-btn:hover { color: var(--danger); border-color: rgba(255,68,68,0.3); }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; width: 100%; max-width: 560px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.modal-header h2 { font-size: 14px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.modal-close { background: transparent; border: none; color: var(--text2); font-size: 20px; cursor: pointer; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+.modal-close:hover { background: var(--surface3); color: var(--text); }
+.modal-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
+.export-text { font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.8; color: var(--text2); white-space: pre-wrap; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--text); color: var(--bg); font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; padding: 8px 18px; border-radius: 99px; opacity: 0; transition: all 0.2s; pointer-events: none; z-index: 200; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 99px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showPage('planner')">📅 Planner</button>
+  <button class="nav-tab" onclick="showPage('timer')">⏱ Timer</button>
+</div>
+
+<!-- ════════ PLANNER ════════ -->
+<div class="page active" id="page-planner">
+  <div class="header">
+    <div class="header-left">
+      <h1>Bac 30-Day Planner</h1>
+      <p id="global-stat">0 / 510 hours planned</p>
+    </div>
+    <div class="subject-stats">
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--math)"></div>Math <span id="s-math">0h</span></div>
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--physics)"></div>Physics <span id="s-physics">0h</span></div>
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--svt)"></div>SVT <span id="s-svt">0h</span></div>
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--philo)"></div>Philo <span id="s-philo">0h</span></div>
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--english)"></div>English <span id="s-english">0h</span></div>
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--rest)"></div>Life <span id="s-rest">0h</span></div>
+      <div class="stat-pill"><div class="stat-dot" style="background:var(--custom)"></div>Custom <span id="s-custom">0h</span></div>
+    </div>
+  </div>
+
+  <div class="day-nav" id="day-nav"></div>
+
+  <div class="main">
+    <div class="palette">
+      <div class="palette-label">Math</div>
+      <button class="block-btn b-math" onclick="addBlock('Math','Lesson',2)"><span class="bn">Math — Lesson</span><span class="bs">name the topic ↓</span></button>
+      <button class="block-btn b-math" onclick="addBlock('Math','Exercise',2)"><span class="bn">Math — Exercise</span><span class="bs">name the série ↓</span></button>
+      <button class="block-btn b-math" onclick="addBlock('Math','Big Class',3)"><span class="bn">Big Class (Math)</span><span class="bs">devoir surveillé</span></button>
+
+      <div class="palette-label">Physics</div>
+      <button class="block-btn b-physics" onclick="addBlock('Physics','Lesson',2)"><span class="bn">Physics — Lesson</span><span class="bs">name the topic ↓</span></button>
+      <button class="block-btn b-physics" onclick="addBlock('Physics','Exercise',2)"><span class="bn">Physics — Exercise</span><span class="bs">name the série ↓</span></button>
+      <button class="block-btn b-physics" onclick="addBlock('Physics','Big Class - PC',3)"><span class="bn">Big Class (PC)</span><span class="bs">devoir surveillé</span></button>
+
+      <div class="palette-label">SVT</div>
+      <button class="block-btn b-svt" onclick="addBlock('SVT','Lesson',2)"><span class="bn">SVT — Lesson</span><span class="bs">name the topic ↓</span></button>
+      <button class="block-btn b-svt" onclick="addBlock('SVT','Exercise',2)"><span class="bn">SVT — Exercise</span><span class="bs">name the série ↓</span></button>
+      <button class="block-btn b-svt" onclick="addBlock('SVT','Big Class - SVT',3)"><span class="bn">Big Class (SVT)</span><span class="bs">devoir surveillé</span></button>
+
+      <div class="palette-label">Philosophy</div>
+      <button class="block-btn b-philo" onclick="addBlock('Philosophy','Lesson',2)"><span class="bn">Philo — Lesson</span><span class="bs">name the topic ↓</span></button>
+      <button class="block-btn b-philo" onclick="addBlock('Philosophy','Exercise',2)"><span class="bn">Philo — Exercise</span><span class="bs">dissertation / analyse</span></button>
+
+      <div class="palette-label">English</div>
+      <button class="block-btn b-english" onclick="addBlock('English','Lesson',2)"><span class="bn">English — Lesson</span><span class="bs">name the topic ↓</span></button>
+      <button class="block-btn b-english" onclick="addBlock('English','Exercise',2)"><span class="bn">English — Exercise</span><span class="bs">comprehension / writing</span></button>
+
+      <div class="palette-label">Lifestyle</div>
+      <button class="block-btn b-rest" onclick="addBlock('Rest','Rest',1)"><span class="bn">Rest</span><span class="bs">nap / recovery</span></button>
+      <button class="block-btn b-eat" onclick="addBlock('Eat','Eat',0.5)"><span class="bn">Eating</span><span class="bs">meals / breaks</span></button>
+      <button class="block-btn b-out" onclick="addBlock('Out','Out',1)"><span class="bn">Going Out</span><span class="bs">walk / social</span></button>
+
+      <div class="palette-label">Custom Block</div>
+      <div class="custom-creator">
+        <input type="text" id="custom-name" placeholder="Block name…" maxlength="40">
+        <select id="custom-color">
+          <option value="custom" selected>Gold</option>
+          <option value="math">Blue</option>
+          <option value="physics">Orange</option>
+          <option value="svt">Green</option>
+          <option value="philo">Purple</option>
+          <option value="english">Pink</option>
+          <option value="rest">Teal</option>
+        </select>
+        <input type="number" id="custom-hours" placeholder="Hours (default 2)" min="0.5" max="17" step="0.5">
+        <button class="add-custom-btn" onclick="addCustomBlock()">+ Add to day</button>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div class="canvas-header">
+        <div class="day-title" id="day-label">Day 1</div>
+        <div class="hours-info">
+          <div class="hours-count" id="hours-count">0 / 17h</div>
+          <div class="hours-sub">hours used today</div>
+        </div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="slots" id="slots"></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="total-badge">Total: <span id="total-hours">0h</span> across <span id="total-days">0</span> days</div>
+    <div class="btn-group">
+      <button class="btn btn-ghost" onclick="clearDay()">Clear day</button>
+      <button class="btn btn-danger" onclick="resetAll()">Reset all</button>
+      <button class="btn btn-primary" onclick="openExport()">Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ TIMER ════════ -->
+<div class="page timer-page" id="page-timer">
+  <div class="timer-inner">
+    <div class="timer-mode-tabs">
+      <button class="tmode-btn active" id="tmode-free" onclick="setTimerMode('free')">Free Timer</button>
+      <button class="tmode-btn" id="tmode-pomo" onclick="setTimerMode('pomo')">Pomodoro</button>
+      <button class="tmode-btn" id="tmode-stop" onclick="setTimerMode('stop')">Stopwatch</button>
+    </div>
+
+    <div class="clock-display" id="clock">00:00:00</div>
+    <div class="clock-label" id="clock-label">set a time and press play</div>
+
+    <!-- Free timer inputs -->
+    <div id="free-panel" class="set-time-panel">
+      <div class="time-input-group"><label>HRS</label><input class="time-spinbox" id="set-h" type="number" min="0" max="23" value="0"></div>
+      <div class="time-sep">:</div>
+      <div class="time-input-group"><label>MIN</label><input class="time-spinbox" id="set-m" type="number" min="0" max="59" value="25"></div>
+      <div class="time-sep">:</div>
+      <div class="time-input-group"><label>SEC</label><input class="time-spinbox" id="set-s" type="number" min="0" max="59" value="0"></div>
+      <button class="set-btn" onclick="applyFreeTimer()">Set ↑</button>
+    </div>
+
+    <!-- Pomodoro config -->
+    <div id="pomo-panel" style="display:none;">
+      <div class="pomo-panel-inner">
+        <div class="pomo-config">
+          <button class="pomo-preset sel" onclick="setPomoPreset(25,5,this)">25 / 5</button>
+          <button class="pomo-preset" onclick="setPomoPreset(50,10,this)">50 / 10</button>
+          <button class="pomo-preset" onclick="setPomoPreset(90,20,this)">90 / 20</button>
+          <div class="pomo-custom-row">
+            <label>Work</label>
+            <input type="number" id="pomo-work" value="25" min="1" max="180">
+            <label>Break</label>
+            <input type="number" id="pomo-break" value="5" min="1" max="60">
+            <label>min</label>
+            <button class="set-btn" style="margin-top:0;padding:5px 12px;" onclick="applyPomoCustom()">Set</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="t-btn" onclick="timerRestart()" title="Restart current phase">↺</button>
+      <button class="t-btn play" id="play-btn" onclick="toggleTimer()">▶</button>
+      <button class="t-btn" onclick="timerStop()" title="Stop & reset">■</button>
+    </div>
+
+    <!-- Session tracker -->
+    <div class="session-tracker" id="session-tracker" style="display:none;">
+      <div class="session-dots" id="session-dots"></div>
+      <div class="session-info">Sessions today: <span id="session-count">0</span>&nbsp;&nbsp;Focus: <span id="focus-time">0m</span></div>
+      <button class="sreset-btn" onclick="resetSessions()">reset sessions</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- .app -->
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header"><h2>Plan Summary</h2><button class="modal-close" onclick="closeExport()">×</button></div>
+    <div class="modal-body"><pre class="export-text" id="export-text"></pre></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeExport()">Close</button>
+      <button class="btn btn-primary" onclick="copyExport()">Copy to clipboard</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════ PAGE SYSTEM ══════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ══════════ PLANNER ══════════
+const DAYS = 30, MAX_H = 17;
+const PKEY = 'bac-planner-v2';
+let current = 1;
+
+function loadPlan() {
+  try { const s = localStorage.getItem(PKEY); if (s) { const p = JSON.parse(s); const o={}; for(let i=1;i<=DAYS;i++) o[i]=p[i]||[]; return o; } } catch(e){}
+  const o={}; for(let i=1;i<=DAYS;i++) o[i]=[]; return o;
+}
+function savePlan() { try { localStorage.setItem(PKEY, JSON.stringify(plan)); } catch(e){} }
+const plan = loadPlan();
+
+const colorMap = { Math:'math', Physics:'physics', SVT:'svt', Philosophy:'philo', English:'english', Rest:'rest', Eat:'eat', Out:'out' };
+const typeHint = { Lesson:'topic / chapter name…', Exercise:'exercise / série name…', 'Big Class':'notes…', 'Big Class - PC':'notes…', 'Big Class - SVT':'notes…', Rest:'notes…', Eat:'notes…', Out:'notes…' };
+
+function buildNav() {
+  const nav = document.getElementById('day-nav');
+  for (let i=1;i<=DAYS;i++) {
+    const b = document.createElement('button');
+    b.className='day-btn'; b.id='nb'+i; b.textContent=i; b.onclick=()=>switchDay(i);
+    nav.appendChild(b);
+  }
+  refreshNav();
+}
+function refreshNav() {
+  for(let i=1;i<=DAYS;i++){
+    const b=document.getElementById('nb'+i), has=plan[i].length>0;
+    b.className='day-btn'+(i===current?' active':has?' has-blocks':'');
+  }
+}
+function switchDay(d) { current=d; document.getElementById('day-label').textContent='Day '+d; renderSlots(); refreshNav(); }
+function used(d) { return plan[d].reduce((s,b)=>s+b.hours,0); }
+
+function renderSlots() {
+  const u = used(current);
+  const hc = document.getElementById('hours-count');
+  hc.textContent = u + ' / 17h'; hc.className = 'hours-count'+(u>=MAX_H?' over':'');
+  const pf = document.getElementById('progress-fill');
+  pf.style.width = Math.min(100,Math.round(u/MAX_H*100))+'%';
+  pf.className = 'progress-fill'+(u>=MAX_H?' full':'');
+  const slots = document.getElementById('slots');
+  if (!plan[current].length) { slots.innerHTML='<div class="empty-state">← click a block to add it to day '+current+'<br>each block has a topic field you can fill in</div>'; return; }
+  slots.innerHTML='';
+  plan[current].forEach((block,idx) => {
+    const c = colorMap[block.subject] || block.color || 'custom';
+    const el = document.createElement('div');
+    el.className = 'slot slot-'+c;
+    const opts = [0.5,1,2,3,4,5,6,7,8].map(h=>`<option value="${h}"${h===block.hours?' selected':''}>${h===0.5?'30min':h+'h'}</option>`).join('');
+    const hint = typeHint[block.type] || 'notes…';
+    const note = (block.note||'').replace(/"/g,'&quot;');
+    el.innerHTML = `<div class="slot-top"><div><div class="slot-label">${block.subject} — ${block.type}</div><div class="slot-sub">${block.type.toLowerCase()}</div></div><select class="hour-select" onchange="changeHours(${idx},this.value)">${opts}</select><button class="del-btn" onclick="removeBlock(${idx})">×</button></div><div class="slot-note-area"><input class="slot-note-input" type="text" placeholder="${hint}" value="${note}" oninput="updateNote(${idx},this.value)"></div>`;
+    slots.appendChild(el);
+  });
+}
+
+function addBlock(subject, type, dh) {
+  const rem = MAX_H - used(current);
+  if (rem<=0) { showToast('Day '+current+' is full (17h)'); return; }
+  plan[current].push({ subject, type, hours: Math.min(dh,rem), note:'' });
+  savePlan(); renderSlots(); updateStats(); refreshNav();
+}
+function addCustomBlock() {
+  const name = document.getElementById('custom-name').value.trim();
+  const color = document.getElementById('custom-color').value;
+  const h = Math.min(parseFloat(document.getElementById('custom-hours').value)||2, MAX_H-used(current));
+  if (!name) { showToast('Enter a block name first'); return; }
+  if (h<=0) { showToast('Day '+current+' is full (17h)'); return; }
+  plan[current].push({ subject:name, type:'Custom', hours:h, note:'', color });
+  savePlan(); renderSlots(); updateStats(); refreshNav();
+  document.getElementById('custom-name').value='';
+  document.getElementById('custom-hours').value='';
+}
+function removeBlock(idx) { plan[current].splice(idx,1); savePlan(); renderSlots(); updateStats(); refreshNav(); }
+function changeHours(idx,val) {
+  const h=parseFloat(val), other=plan[current].reduce((s,b,i)=>i!==idx?s+b.hours:s,0);
+  if(other+h>MAX_H){showToast('Exceeds 17h');renderSlots();return;}
+  plan[current][idx].hours=h; savePlan(); renderSlots(); updateStats();
+}
+function updateNote(idx,val) { plan[current][idx].note=val; savePlan(); }
+function clearDay() { plan[current]=[]; savePlan(); renderSlots(); updateStats(); refreshNav(); }
+function resetAll() { if(!confirm('Reset entire 30-day plan?')) return; for(let i=1;i<=DAYS;i++) plan[i]=[]; savePlan(); renderSlots(); updateStats(); refreshNav(); showToast('Plan reset'); }
+
+function updateStats() {
+  const t={Math:0,Physics:0,SVT:0,Philosophy:0,English:0,_life:0,_custom:0};
+  let grand=0,days=0;
+  for(let i=1;i<=DAYS;i++){
+    if(plan[i].length) days++;
+    plan[i].forEach(b=>{
+      const k=['Math','Physics','SVT','Philosophy','English'].includes(b.subject)?b.subject:['Rest','Eat','Out'].includes(b.subject)?'_life':'_custom';
+      t[k]+=b.hours; grand+=b.hours;
+    });
+  }
+  document.getElementById('global-stat').textContent=grand+' / 510 hours planned';
+  ['Math','Physics','SVT','Philosophy','English'].forEach(s=>document.getElementById('s-'+s.toLowerCase().replace('philosophy','philo')).textContent=t[s]+'h');
+  document.getElementById('s-math').textContent=t.Math+'h';
+  document.getElementById('s-physics').textContent=t.Physics+'h';
+  document.getElementById('s-svt').textContent=t.SVT+'h';
+  document.getElementById('s-philo').textContent=t.Philosophy+'h';
+  document.getElementById('s-english').textContent=t.English+'h';
+  document.getElementById('s-rest').textContent=t._life+'h';
+  document.getElementById('s-custom').textContent=t._custom+'h';
+  document.getElementById('total-hours').textContent=grand+'h';
+  document.getElementById('total-days').textContent=days;
+}
+
+function buildExportText() {
+  const t={}; let grand=0;
+  let lines=['BAC 30-DAY REVISION PLAN\n'+'─'.repeat(34)+'\n'];
+  for(let i=1;i<=DAYS;i++){
+    if(plan[i].length){
+      lines.push('Day '+i+'  ['+used(i)+'h]');
+      plan[i].forEach(b=>{ const note=b.note?' — '+b.note:''; lines.push('  · '+b.subject+' — '+b.type+' ('+b.hours+'h)'+note); t[b.subject]=(t[b.subject]||0)+b.hours; grand+=b.hours; });
+      lines.push('');
+    }
+  }
+  lines.push('─'.repeat(34)+'\nTOTALS');
+  Object.entries(t).sort((a,b)=>b[1]-a[1]).forEach(([s,h])=>lines.push('  '+s+': '+h+'h'));
+  lines.push('  Total: '+grand+'h / 510h');
+  return lines.join('\n');
+}
+function openExport(){document.getElementById('export-text').textContent=buildExportText();document.getElementById('modal').classList.add('open');}
+function closeExport(){document.getElementById('modal').classList.remove('open');}
+function copyExport(){navigator.clipboard.writeText(buildExportText()).then(()=>{showToast('Copied!');closeExport();});}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeExport();});
+
+// ══════════ TIMER ══════════
+const TKEY='bac-sessions-v1';
+let tMode='free', tRunning=false, tInterval=null;
+let tSec=0, tTotal=0, pomoDoing='work', pomoW=25, pomoB=5;
+
+function loadSessions(){try{const s=localStorage.getItem(TKEY);if(s)return JSON.parse(s);}catch(e){}return{count:0,focusMin:0};}
+function saveSessions(){localStorage.setItem(TKEY,JSON.stringify(sessions));}
+let sessions=loadSessions();
+
+function setTimerMode(mode){
+  tMode=mode; stopTimer();
+  document.querySelectorAll('.tmode-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tmode-'+mode).classList.add('active');
+  document.getElementById('free-panel').style.display=mode==='free'?'flex':'none';
+  document.getElementById('pomo-panel').style.display=mode==='pomo'?'block':'none';
+  document.getElementById('session-tracker').style.display=mode==='pomo'?'flex':'none';
+  if(mode==='free'){tSec=0;tTotal=0;updateClock();setLbl('set a time and press play');}
+  if(mode==='pomo'){pomoPhase('work');}
+  if(mode==='stop'){tSec=0;updateClock();setLbl('press play to start');}
+}
+
+function applyFreeTimer(){
+  const h=parseInt(document.getElementById('set-h').value)||0;
+  const m=parseInt(document.getElementById('set-m').value)||0;
+  const s=parseInt(document.getElementById('set-s').value)||0;
+  tSec=h*3600+m*60+s; tTotal=tSec; stopTimer(); updateClock(); setLbl('ready — press play');
+}
+
+function setPomoPreset(w,b,el){
+  pomoW=w; pomoB=b;
+  document.getElementById('pomo-work').value=w;
+  document.getElementById('pomo-break').value=b;
+  document.querySelectorAll('.pomo-preset').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  stopTimer(); pomoPhase('work');
+}
+function applyPomoCustom(){
+  pomoW=parseInt(document.getElementById('pomo-work').value)||25;
+  pomoB=parseInt(document.getElementById('pomo-break').value)||5;
+  document.querySelectorAll('.pomo-preset').forEach(p=>p.classList.remove('sel'));
+  stopTimer(); pomoPhase('work');
+}
+
+function pomoPhase(phase){
+  pomoDoing=phase; tSec=(phase==='work'?pomoW:pomoB)*60; tTotal=tSec;
+  updateClock(); setLbl(phase==='work'?'focus session':'break time ☕'); updateSessionUI();
+}
+
+function toggleTimer(){tRunning?pauseTimer():startTimer();}
+function startTimer(){
+  if(tMode!=='stop'&&tSec<=0) return;
+  tRunning=true; document.getElementById('play-btn').textContent='⏸';
+  tInterval=setInterval(()=>{
+    if(tMode==='stop'){tSec++;}
+    else{tSec--; if(tSec<=0){tSec=0;updateClock();handleEnd();return;}}
+    updateClock();
+  },1000);
+}
+function pauseTimer(){tRunning=false;clearInterval(tInterval);document.getElementById('play-btn').textContent='▶';}
+function stopTimer(){pauseTimer();tSec=0;tTotal=0;updateClock();}
+function timerRestart(){pauseTimer();if(tMode==='pomo')pomoPhase(pomoDoing);else if(tMode==='free'){tSec=tTotal;updateClock();}else{tSec=0;updateClock();}}
+function timerStop(){stopTimer();if(tMode==='free')setLbl('set a time and press play');if(tMode==='pomo')pomoPhase('work');if(tMode==='stop')setLbl('press play to start');}
+
+function handleEnd(){
+  pauseTimer();
+  if(tMode==='pomo'){
+    if(pomoDoing==='work'){sessions.count++;sessions.focusMin+=pomoW;saveSessions();updateSessionUI();showToast('Session done! Take a break 🎉');pomoPhase('break');setTimeout(startTimer,800);}
+    else{showToast('Break over — back to work 💪');pomoPhase('work');}
+  } else {setLbl("time's up!");showToast('Timer finished!');}
+}
+
+function updateClock(){
+  const h=Math.floor(tSec/3600),m=Math.floor((tSec%3600)/60),s=tSec%60;
+  document.getElementById('clock').textContent=[h,m,s].map(n=>String(n).padStart(2,'0')).join(':');
+  const clk=document.getElementById('clock');
+  if(tMode!=='stop'&&tTotal>0){const r=tSec/tTotal;clk.className='clock-display'+(r<0.1?' critical':r<0.25?' warning':'');}
+  else clk.className='clock-display';
+}
+function setLbl(t){document.getElementById('clock-label').textContent=t;}
+
+function updateSessionUI(){
+  const dots=document.getElementById('session-dots'); dots.innerHTML='';
+  const total=Math.max(8,sessions.count+2);
+  for(let i=0;i<total;i++){const d=document.createElement('div');d.className='sdot'+(i<sessions.count?' done':'');dots.appendChild(d);}
+  document.getElementById('session-count').textContent=sessions.count;
+  document.getElementById('focus-time').textContent=sessions.focusMin>=60?Math.floor(sessions.focusMin/60)+'h '+(sessions.focusMin%60)+'m':sessions.focusMin+'m';
+}
+function resetSessions(){sessions={count:0,focusMin:0};saveSessions();updateSessionUI();showToast('Sessions reset');}
+
+// ── TOAST ──
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+
+// ── INIT ──
+buildNav(); switchDay(1); updateClock(); updateSessionUI();
+</script>
+</body>
+</html>
